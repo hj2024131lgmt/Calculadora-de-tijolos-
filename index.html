@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Tijolos - Alvenaria</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 1.1em;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e8ed;
+            border-radius: 10px;
+            font-size: 1.1em;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .btn-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .btn-calcular {
+            padding: 18px;
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.2em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-calcular:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(46, 204, 113, 0.4);
+        }
+
+        .btn-limpar {
+            padding: 18px;
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.2em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-limpar:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(231, 76, 60, 0.4);
+        }
+
+        .resultados {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 30px;
+            display: none;
+        }
+
+        .resultado-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-bottom: 1px solid #e1e8ed;
+            font-size: 1.2em;
+        }
+
+        .resultado-item:last-child {
+            border-bottom: none;
+            font-weight: 700;
+            font-size: 1.4em;
+            color: #27ae60;
+        }
+
+        .resultado-item span:first-child {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .aviso {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .tijolo-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .tijolo-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid #e1e8ed;
+            text-align: center;
+        }
+
+        .tijolo-card:hover {
+            border-color: #3498db;
+        }
+
+        .tijolo-dims {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #2c3e50;
+            margin: 10px 0;
+        }
+
+        @media (max-width: 500px) {
+            .btn-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧱 Calculadora de Tijolos</h1>
+            <p>Calcule precisamente a quantidade de tijolos para sua alvenaria</p>
+        </div>
+
+        <div class="content">
+            <form id="calcForm">
+                <div class="row">
+                    <div class="form-group">
+                        <label>Comprimento da parede (m):</label>
+                        <input type="number" id="comprimento" step="0.01" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Altura da parede (m):</label>
+                        <input type="number" id="altura" step="0.01" min="0" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Tipo de Tijolo:</label>
+                    <select id="tipoTijolo" required>
+                        <option value="">Selecione...</option>
+                        <option value="8x19x29">8x19x29 cm (estrutural)</option>
+                        <option value="9x14x19">9x14x19 cm (baiano)</option>
+                        <option value="9x19x29">9x19x29 cm (estrutural)</option>
+                        <option value="custom">Personalizado</option>
+                    </select>
+                </div>
+
+                <div id="customTijolo" style="display: none;" class="row">
+                    <div class="form-group">
+                        <label>Altura do tijolo (cm):</label>
+                        <input type="number" id="alturaTijolo" step="0.1" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Comprimento do tijolo (cm):</label>
+                        <input type="number" id="comprimentoTijolo" step="0.1" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Espessura do rejunte (cm):</label>
+                        <input type="number" id="rejunte" step="0.01" value="1.0" min="0.5" max="2">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Espessura da parede:</label>
+                    <select id="espessuraParede">
+                        <option value="1">Fechamento (1 tijolo)</option>
+                        <option value="2" selected>Dupla (2 tijolos)</option>
+                        <option value="3">Tripla (3 tijolos)</option>
+                    </select>
+                </div>
+
+                <div class="btn-container">
+                    <button type="submit" class="btn-calcular">🧮 Calcular Tijolos</button>
+                    <button type="button" id="btnLimpar" class="btn-limpar">🔄 Novo Cálculo</button>
+                </div>
+            </form>
+
+            <div class="tijolo-info">
+                <div class="tijolo-card">
+                    <div>8×19×29 cm</div>
+                    <div class="tijolo-dims">≈ 12 tij/m²</div>
+                </div>
+                <div class="tijolo-card">
+                    <div>9×14×19 cm</div>
+                    <div class="tijolo-dims">≈ 25 tij/m²</div>
+                </div>
+                <div class="tijolo-card">
+                    <div>9×19×29 cm</div>
+                    <div class="tijolo-dims">≈ 11 tij/m²</div>
+                </div>
+            </div>
+
+            <div id="resultados" class="resultados"></div>
+        </div>
+    </div>
+
+    <script>
+        const tijolosPadrao = {
+            '8x19x29': { altura: 8, comprimento: 19, rejunte: 1.0, tijolosPorM2: 12 },
+            '9x14x19': { altura: 9, comprimento: 14, rejunte: 1.0, tijolosPorM2: 25 },
+            '9x19x29': { altura: 9, comprimento: 19, rejunte: 1.0, tijolosPorM2: 11 }
+        };
+
+        document.getElementById('calcForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            calcularTijolos();
+        });
+
+        document.getElementById('btnLimpar').addEventListener('click', function() {
+            limparFormulario();
+        });
+
+        document.getElementById('tipoTijolo').addEventListener('change', function() {
+            const customDiv = document.getElementById('customTijolo');
+            if (this.value === 'custom') {
+                customDiv.style.display = 'grid';
+            } else {
+                customDiv.style.display = 'none';
+            }
+        });
+
+        function calcularTijolos() {
+            const comprimento = parseFloat(document.getElementById('comprimento').value);
+            const altura = parseFloat(document.getElementById('altura').value);
+            const tipoTijolo = document.getElementById('tipoTijolo').value;
+            const espessuraParede = parseInt(document.getElementById('espessuraParede').value);
+
+            if (!comprimento || !altura) {
+                alert('Preencha comprimento e altura da parede!');
+                return;
+            }
+
+            let alturaTijolo, comprimentoTijolo, rejunte;
+            
+            if (tipoTijolo === 'custom') {
+                alturaTijolo = parseFloat(document.getElementById('alturaTijolo').value) / 100;
+                comprimentoTijolo = parseFloat(document.getElementById('comprimentoTijolo').value) / 100;
+                rejunte = parseFloat(document.getElementById('rejunte').value) / 100;
+            } else {
+                const tijolo = tijolosPadrao[tipoTijolo];
+                alturaTijolo = tijolo.altura / 100;
+                comprimentoTijolo = tijolo.comprimento / 100;
+                rejunte = tijolo.rejunte / 100;
+            }
+
+            const areaParede = comprimento * altura;
+            const tijolosPorM2PorCamada = 1 / ((comprimentoTijolo + rejunte) * (alturaTijolo + rejunte));
+            const tijolosPorM2Total = tijolosPorM2PorCamada * espessuraParede;
+            const totalTijolosSemMargem = Math.ceil(areaParede * tijolosPorM2Total);
+            const totalTijolos = Math.ceil(areaParede * tijolosPorM2Total * 1.05);
+
+            const resultados = document.getElementById('resultados');
+            resultados.innerHTML = `
+                <div class="resultado-item">
+                    <span>Área da parede:</span>
+                    <span>${areaParede.toLocaleString('pt-BR')} m²</span>
+                </div>
+                <div class="resultado-item">
+                    <span>Tijolos por m² (sem margem):</span>
+                    <span>${tijolosPorM2Total.toFixed(1)} und/m²</span>
+                </div>
+                <div class="resultado-item">
+                    <span>Total sem margem de segurança:</span>
+                    <span>${totalTijolosSemMargem.toLocaleString('pt-BR')}</span>
+                </div>
+                <div class="resultado-item">
+                    <span><strong>Total com 5% margem:</strong></span>
+                    <span><strong>${totalTijolos.toLocaleString('pt-BR')}</strong></span>
+                </div>
+                <div class="aviso">
+                    <strong>💡 Dica:</strong> Inclui 5% de margem para quebra e corte. Considere também argamassa (≈ 3 sacos de 20kg por 1.000 tijolos).
+                </div>
+            `;
+            resultados.style.display = 'block';
+            resultados.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function limparFormulario() {
+            document.getElementById('calcForm').reset();
+            document.getElementById('customTijolo').style.display = 'none';
+            document.getElementById('resultados').style.display = 'none';
+            
+            // Scroll suave para o topo do formulário
+            document.getElementById('comprimento').focus();
+            document.getElementById('comprimento').scrollIntoView({ 
+                behavior: 'smooth', 
+                block: 'center' 
+            });
+            
+            // Efeito visual de limpeza
+            document.querySelector('.content').style.transition = 'all 0.3s ease';
+            document.querySelector('.content').style.transform = 'scale(0.98)';
+            setTimeout(() => {
+                document.querySelector('.content').style.transform = 'scale(1)';
+            }, 150);
+        }
+    </script>
+</body>
+</html>
